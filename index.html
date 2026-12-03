@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>OMA One Stop Service</title>
   
+  <!-- [SPEED] เปิดการเชื่อมต่อไปยัง Apps Script ล่วงหน้า (ตัด DNS/TLS ~100-300ms ตอนโหลด iframe แรกและ login) -->
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Bai+Jamjuree:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.css">
   <link rel="stylesheet" href="vendor/tailwind.css">
@@ -182,11 +185,25 @@
     /* ==========================================
        ตัวโหลดของแอปลูก (iframe) — ทุกแท็บใช้รูปแบบเดียวกันหมด กันจอขาวเปล่าระหว่างรอ
     ========================================== */
-    . { position: relative; width: 100%; flex: 1; min-height: 0; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; box-shadow: var(--shadow-sm); }
-    .iframe-loading { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: var(--surface); transition: opacity .25s ease; }
+    .iframe-shell { position: relative; width: 100%; flex: 1; min-height: 0; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; box-shadow: var(--shadow-sm); }
+    .iframe-loading { position: absolute; inset: 0; z-index: 5; background: var(--surface); transition: opacity .3s ease; overflow: hidden; }
     .iframe-loading.hide { opacity: 0; pointer-events: none; }
     .spinner { width: 34px; height: 34px; border: 3px solid var(--border); border-top-color: var(--red); border-radius: 50%; animation: iframeSpin .7s linear infinite; }
     @keyframes iframeSpin { to { transform: rotate(360deg); } }
+
+    /* ==========================================
+       Skeleton loading — โครงหน้าเทาเรืองแสงวิ่ง แทนวงกลมหมุน (เห็นโครงหน้าทันที รู้สึกว่าเร็วกว่า)
+    ========================================== */
+    .sk { display: block; border-radius: 8px; background: linear-gradient(90deg, #ECEDF0 25%, #F6F6F8 45%, #ECEDF0 65%); background-size: 200% 100%; animation: skShimmer 1.3s ease-in-out infinite; }
+    @keyframes skShimmer { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+    .sk-page { padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; height: 100%; box-sizing: border-box; }
+    .sk-row { display: flex; gap: 14px; }
+    .sk-grow { flex: 1; min-width: 0; }
+    .sk-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--surface); }
+    .sk-table { display: flex; flex-direction: column; gap: 10px; }
+    .sk-side { display: flex; flex-direction: column; gap: 10px; padding: 8px 14px; }
+    @media (max-width: 720px) { .sk-row.sk-wrap { flex-direction: column; } .sk-page { padding: 14px; } }
+    @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
   </style>
 
   <script src="js/main.js" defer></script>
