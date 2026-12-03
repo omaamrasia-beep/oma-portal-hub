@@ -126,7 +126,7 @@ function buildPortalUI(menus) {
       const srcAttr = isDefault ? `src="${frameUrl}"` : `data-src="${frameUrl}"`;
       section.innerHTML = `
         <div class="iframe-shell">
-          <div class="iframe-loading"><div class="spinner"></div></div>
+          <div class="iframe-loading">${skeletonPageHTML()}</div>
           <iframe ${srcAttr} allow="clipboard-write" style="width: 100%; height: 100%; border: none;" onload="this.previousElementSibling.classList.add('hide')"></iframe>
         </div>`;
     } else if (menu.id === 'sec-settings' && typeof renderSettingsModule === 'function') {
@@ -146,7 +146,19 @@ function buildPortalUI(menus) {
         pageTitle.innerText = menu.label;
       }
     }
-  });}
+  });
+
+  // [SPEED] ปลุกแอปลูกที่ยังไม่ได้เปิด (เฉพาะที่รองรับ ?warm=1 — Hub ส่ง warm:true มาใน menus)
+  // ตอนเบราว์เซอร์ว่าง เพื่อตัด cold start 2–5 วินาทีตอนผู้ใช้คลิกเปิดแท็บ ตอบสั้น ๆ ไม่โหลดหน้าเต็ม
+  const warmList = menus.filter(m => m.isIframe && m.warm && m.src);
+  const doWarm = () => warmList.forEach(m => {
+    try { fetch(m.src + (m.src.indexOf('?') === -1 ? '?' : '&') + 'warm=1', { mode: 'no-cors', credentials: 'omit' }).catch(() => {}); } catch (e) { /* ข้าม */ }
+  });
+  if (warmList.length) {
+    if (window.requestIdleCallback) requestIdleCallback(doWarm, { timeout: 3000 });
+    else setTimeout(doWarm, 1500);
+  }
+}
 
 // ✅ เช็คว่ามี Session เดิมที่ยัง Login ค้างอยู่ไหม (เรียกใช้ตอนเปิดหน้าเว็บ)
 // เดิมฟังก์ชันนี้ล็อกอินใหม่ทั้งชุดด้วย email+password ทุกครั้งที่เปิดหน้าเว็บ (อ่านชีต
@@ -155,10 +167,46 @@ function buildPortalUI(menus) {
 // cache ผลไว้แล้ว (ดู apiVerify) แค่เช็คว่า token ยังไม่หมดอายุ ไม่ต้องอ่าน/เขียนซ้ำ
 // เท่าเดิม เร็วกว่ามาก — token หมดอายุเองใน 8 ชม. ถ้า verify ไม่ผ่านก็แค่กลับไปหน้า login
 // ให้กรอกรหัสผ่านใหม่ตามปกติ (ไม่เก็บรหัสผ่านไว้ใน localStorage อีกต่อไปด้วย ปลอดภัยกว่าเดิม)
+// ===== Skeleton loading =====
+// โครงหน้า (หัวเรื่อง + การ์ดสถิติ + กราฟ + ตาราง) ใช้ทั้งตอนรอ session และตอนรอแอปลูกโหลด
+function skeletonPageHTML() {
+  const card = '<div class="sk-card sk-grow"><span class="sk" style="height:12px;width:45%"></span><span class="sk" style="height:26px;width:65%"></span><span class="sk" style="height:10px;width:35%"></span></div>';
+  let rows = '';
+  for (let i = 0; i < 6; i++) rows += '<div class="sk-row"><span class="sk" style="height:14px;width:12%"></span><span class="sk sk-grow" style="height:14px"></span><span class="sk" style="height:14px;width:14%"></span><span class="sk" style="height:14px;width:10%"></span></div>';
+  return '<div class="sk-page" aria-busy="true" aria-label="กำลังโหลด">'
+    + '<div class="sk-row" style="align-items:center;justify-content:space-between"><span class="sk" style="height:24px;width:220px"></span><span class="sk" style="height:32px;width:120px;border-radius:10px"></span></div>'
+    + '<div class="sk-row sk-wrap">' + card + card + card + card + '</div>'
+    + '<div class="sk-row sk-wrap" style="flex:1;min-height:160px"><div class="sk-card sk-grow" style="flex:2"><span class="sk" style="height:12px;width:30%"></span><span class="sk sk-grow" style="min-height:120px"></span></div>'
+    + '<div class="sk-card sk-grow"><span class="sk" style="height:12px;width:40%"></span><span class="sk" style="border-radius:50%;width:70%;max-width:200px;aspect-ratio:1/1;align-self:center;margin-top:8px"></span></div></div>'
+    + '<div class="sk-card"><div class="sk-table">' + rows + '</div></div>'
+    + '</div>';
+}
+function skeletonSidebarHTML() {
+  let s = '<div class="sk-side">';
+  for (let i = 0; i < 6; i++) s += '<div class="sk-row" style="align-items:center"><span class="sk" style="height:22px;width:22px;border-radius:6px"></span><span class="sk" style="height:12px;width:' + (55 + (i * 13) % 35) + '%"></span></div>';
+  return s + '</div>';
+}
+// เปิดโครงหน้าทันทีถ้ามี token เดิม (ไม่ให้หน้า login แวบก่อนแล้วค่อยเปลี่ยน)
+function showWorkspaceSkeleton() {
+  const lw = document.getElementById('login-window');
+  if (lw) lw.style.display = 'none';
+  document.getElementById('portal-workspace').style.display = 'block';
+  document.getElementById('sidebarNavContainer').innerHTML = skeletonSidebarHTML();
+  document.getElementById('main').innerHTML = skeletonPageHTML();
+}
+function hideWorkspaceSkeleton() {
+  const lw = document.getElementById('login-window');
+  if (lw) lw.style.display = '';
+  document.getElementById('portal-workspace').style.display = 'none';
+  document.getElementById('sidebarNavContainer').innerHTML = '';
+  document.getElementById('main').innerHTML = '';
+}
+
 async function checkExistingSession() {
   const token = localStorage.getItem('oma_token');
   if (!token) return; // ไม่มี session เดิม ให้แสดงหน้า login ตามปกติ
 
+  showWorkspaceSkeleton();   // มี token -> โชว์โครงหน้าระหว่างรอ verify แทนหน้า login ที่จะหายไปเอง
   try {
     const result = await postAuth({ action: 'verify', token });
 
@@ -172,9 +220,11 @@ async function checkExistingSession() {
     } else {
       // token หมดอายุ หรือสิทธิ์ถูกถอน -> ล้าง session เก่าทิ้ง
       localStorage.removeItem('oma_token');
+      hideWorkspaceSkeleton();
     }
   } catch (err) {
     console.warn('ไม่สามารถตรวจสอบ session เดิมได้:', err);
+    hideWorkspaceSkeleton();
   }
 }
 
