@@ -127,7 +127,7 @@ function buildPortalUI(menus) {
       section.innerHTML = `
         <div class="iframe-shell">
           <div class="iframe-loading">${skeletonPageHTML()}</div>
-          <iframe ${srcAttr} allow="clipboard-write" style="width: 100%; height: 100%; border: none;" onload="this.previousElementSibling.classList.add('hide')"></iframe>
+          <iframe ${srcAttr} allow="clipboard-write" style="width: 100%; height: 100%; border: none;" onload="var o=this.previousElementSibling;setTimeout(function(){o.classList.add('hide')},10000)"></iframe>
         </div>`;
     } else if (menu.id === 'sec-settings' && typeof renderSettingsModule === 'function') {
       // หน้า Authorization — เรนเดอร์จริงจาก js/settings.js (ไม่ใช่ placeholder)
@@ -237,3 +237,34 @@ function logoutUser() {
 
 // เรียกเช็ค session ทันทีที่หน้าเว็บโหลดเสร็จ
 document.addEventListener('DOMContentLoaded', checkExistingSession);
+
+// แอปลูกส่งสัญญาณเมื่อหน้าโครง (skeleton ของตัวเอง) ขึ้นแล้ว -> ค่อยซ่อน skeleton ของ Hub
+// (iframe.onload ของ GAS ยิงก่อนเนื้อหาจริงเรนเดอร์ ทำให้เคยเห็นหน้าขาวเปล่า)
+window.addEventListener('message', function(e) {
+  if (!e.data || !e.data.omaChildReady) return;
+  document.querySelectorAll('.page-section.active .iframe-loading').forEach(function(el) { el.classList.add('hide'); });
+});
+
+// คัดลอกภาพผังองค์กรจากแอปลูก (Employee) — แอปลูกอยู่ใน iframe ซ้อนจึงเขียน clipboard เองไม่ได้
+// แอปลูกส่ง omaCopyBegin ตอนผู้ใช้กดปุ่ม (ยังอยู่ในจังหวะคลิก) เราเปิด clipboard item รอไว้ แล้วค่อยเติมรูปเมื่อ omaCopyData มาถึง
+(function() {
+  var res = null, rej = null, src = null;
+  function reply(ok) { try { src && src.postMessage({ omaCopyResult: !!ok }, '*'); } catch (e) {} }
+  window.addEventListener('message', function(e) {
+    var d = e.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.omaCopyBegin) {
+      src = e.source;
+      try {
+        if (!navigator.clipboard || !window.ClipboardItem) return;
+        var p = new Promise(function(a, b) { res = a; rej = b; });
+        navigator.clipboard.write([new ClipboardItem({ 'image/png': p })]).then(function() { reply(true); }, function() { reply(false); });
+        src.postMessage({ omaCopyAck: 1 }, '*');
+      } catch (err) { res = rej = null; }
+    } else if (d.omaCopyData && res) {
+      res(d.omaCopyData); res = rej = null;
+    } else if (d.omaCopyAbort && rej) {
+      rej(new Error('abort')); res = rej = null;
+    }
+  });
+})();
