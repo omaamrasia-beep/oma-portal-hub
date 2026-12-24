@@ -71,6 +71,37 @@ async function executeAuth() {
   }
 }
 
+// ขอตั๋วเปิดแอปลูกจาก Hub (ใช้ครั้งเดียว อายุ 60 วินาที ผูกกับเมนูนั้น) — token หลักไม่ออกไปกับ URL อีก
+async function requestTicket(menuId) {
+  try {
+    const r = await postAuth({ action: 'issueTicket', token: window.AUTH_TOKEN, menuId: menuId });
+    if (r && r.code === 'INVALID_TOKEN') { logoutUser(); return ''; }
+    return (r && r.success && r.ticket) || '';
+  } catch (err) {
+    console.warn('ขอตั๋วเปิดแอปไม่สำเร็จ:', err);
+    return '';
+  }
+}
+
+// เปิด iframe แอปลูกด้วยตั๋วใหม่ — เรียกครั้งเดียวต่อเฟรม (เมนูแรกตอน build, เมนูอื่นตอนคลิกครั้งแรก)
+async function loadChildFrame(frame) {
+  const base = frame.getAttribute('data-src');
+  if (!base) return;
+  frame.removeAttribute('data-src');                 // กันคลิกซ้ำระหว่างรอตั๋ว
+  const overlay = frame.previousElementSibling;
+  const ticket = await requestTicket(frame.dataset.menu);
+  if (!ticket) {
+    frame.setAttribute('data-src', base);            // คืนค่า เพื่อให้คลิกเมนูอีกครั้งแล้วลองใหม่ได้
+    if (overlay) {
+      overlay.classList.remove('hide');
+      overlay.innerHTML = '<div style="padding:32px;text-align:center;color:#6b7a90">เปิดแอปไม่สำเร็จ (เชื่อมต่อระบบสิทธิ์ไม่ได้) · คลิกเมนูอีกครั้งเพื่อลองใหม่</div>';
+    }
+    return;
+  }
+  if (overlay && !overlay.querySelector('.sk-page')) overlay.innerHTML = skeletonPageHTML();
+  frame.src = base + (base.indexOf('?') === -1 ? '?' : '&') + 'portalTicket=' + encodeURIComponent(ticket);
+}
+
 // คัดลอกเฉพาะฟังก์ชันนี้ไปแทนที่ฟังก์ชันเดิมใน js/auth.js ของคุณครับ
 function buildPortalUI(menus) {
   // กันเรียกซ้ำสอง (ดูคำอธิบาย _portalBuilt ด้านบน) — ถ้าเคย build ไปแล้วรอบหนึ่งใน
@@ -119,15 +150,12 @@ function buildPortalUI(menus) {
       // (iframe.onload) แทนที่จะเห็นพื้นที่ว่างสีขาวเปล่าๆ ระหว่างรอ — ให้ทุกแอปลูกมี
       // ลักษณะตอนโหลดเหมือนกันหมด ไม่ว่าตัวแอปเองจะมีหน้าจอ loading ของตัวเองหรือไม่
       section.style.height = '100%';
-            // แนบ token ของ session ให้แอปลูกยืนยันสิทธิ์กับ Hub (แอปลูกอ่านจากพารามิเตอร์ portalToken)
-      const frameUrl = window.AUTH_TOKEN
-        ? menu.src + (menu.src.indexOf('?') === -1 ? '?' : '&') + 'portalToken=' + encodeURIComponent(window.AUTH_TOKEN)
-        : menu.src;
-      const srcAttr = isDefault ? `src="${frameUrl}"` : `data-src="${frameUrl}"`;
+      // ไม่ใส่ token ใน URL — ทุก iframe เริ่มด้วย data-src (URL เปล่า) แล้ว loadChildFrame() ขอตั๋ว
+      // ใช้ครั้งเดียวอายุ 60 วินาทีจาก Hub มาต่อท้ายตอนเปิดจริง (เมนูแรกเปิดทันทีหลังสร้างเสร็จ)
       section.innerHTML = `
         <div class="iframe-shell">
           <div class="iframe-loading">${skeletonPageHTML()}</div>
-          <iframe ${srcAttr} allow="clipboard-write" style="width: 100%; height: 100%; border: none;" onload="var o=this.previousElementSibling;setTimeout(function(){o.classList.add('hide')},10000)"></iframe>
+          <iframe data-src="${menu.src}" data-menu="${menu.id}" allow="clipboard-write" style="width: 100%; height: 100%; border: none;" onload="if(!this.getAttribute('src'))return;var o=this.previousElementSibling;setTimeout(function(){o.classList.add('hide')},10000)"></iframe>
         </div>`;
     } else if (menu.id === 'sec-settings' && typeof renderSettingsModule === 'function') {
       // หน้า Authorization — เรนเดอร์จริงจาก js/settings.js (ไม่ใช่ placeholder)
@@ -147,6 +175,11 @@ function buildPortalUI(menus) {
       }
     }
   });
+
+  // เมนูแรกเปิดทันที (ขอตั๋วแล้วค่อยตั้ง src) ส่วนเมนูอื่นรอคลิก — ดู switchModule ใน main.js
+  const defSec = menus[0] && document.getElementById(menus[0].id);
+  const defFrame = defSec && defSec.querySelector('iframe[data-src]');
+  if (defFrame) loadChildFrame(defFrame);
 
   // [SPEED] ปลุกแอปลูกที่ยังไม่ได้เปิด (เฉพาะที่รองรับ ?warm=1 — Hub ส่ง warm:true มาใน menus)
   // ตอนเบราว์เซอร์ว่าง เพื่อตัด cold start 2–5 วินาทีตอนผู้ใช้คลิกเปิดแท็บ ตอบสั้น ๆ ไม่โหลดหน้าเต็ม
