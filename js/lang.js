@@ -363,6 +363,7 @@ var LANG=(function(){
   var TH=dict(window.LANG_TH), EN=dict(window.LANG_EN), B=dict(LANG_BASE), THR=window.LANG_TH_R||[], ENR=window.LANG_EN_R||[];
   try{ cur=localStorage.getItem(KEY); }catch(e){}
   if(cur!=='th'&&cur!=='en') cur=null;
+  if(!cur&&DEF&&innerWidth<=700) cur=DEF;   // มือถือ: ยังไม่เคยเลือก = ภาษาที่ปุ่มแสดงอยู่ จะได้ไม่ปนกัน
   for(k in B) if(!own(TH,k)) TH[k]=B[k];
   B=dict(LANG_BASE_EN); for(k in B) if(!own(EN,k)) EN[k]=B[k];
   for(k in TH) if(!own(rev,TH[k])) rev[TH[k]]=k;

@@ -2,7 +2,7 @@
 // - หน้าเว็บ, js, css: ดึงของใหม่จากเน็ตก่อนเสมอ เน็ตหลุดจึงใช้ของที่เก็บไว้ (แก้เว็บแล้วเห็นทันที)
 // - ฟอนต์ ไอคอน โลโก้: ใช้ของที่เก็บไว้ก่อน
 // - การล็อกอินและข้อมูลในแอป (script.google.com) ไม่ผ่านไฟล์นี้และไม่ถูกเก็บ
-const CACHE = 'oma-portal-v1';
+const CACHE = 'oma-portal-v2';
 const SHELL = ['/', '/css/shell.css', '/css/settings.css', '/css/phone.css', '/js/main.js', '/js/skeleton.js', '/js/auth.js', '/js/settings.js', '/js/lang.js', '/js/pwa.js',
   '/vendor/tailwind.css', '/vendor/bootstrap-icons/bootstrap-icons.css', '/icons/icon-192.png', '/icons/favicon.svg'];
 const KEEP = ['fonts.googleapis.com', 'fonts.gstatic.com', 'img1.pic.in.th'];

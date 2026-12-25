@@ -7,6 +7,11 @@
   const links = () => [...nav.querySelectorAll('.nav-item')];
   let editing = false, picks = [];
 
+  // Safari บนมือถือเลื่อนทั้งหน้าขึ้นเองตอนเปิดแป้นพิมพ์แล้วไม่คืน: ปิดแป้นแล้วดึงกลับ
+  const home = () => { if ((window.visualViewport ? visualViewport.height : innerHeight) > innerHeight - 80 && (scrollX || scrollY)) scrollTo(0, 0); };
+  addEventListener('focusout', () => setTimeout(home, 60));
+  if (window.visualViewport) visualViewport.addEventListener('resize', home);
+
   function face(b, icon, text) {
     b.type = 'button';
     b.innerHTML = '<span class="ic"><i class="bi" aria-hidden="true"></i></span><span class="tx"></span>';
