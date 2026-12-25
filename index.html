@@ -219,6 +219,20 @@
 @media print{.lg{display:none!important}}
 #sidebar .lang-row{padding:10px 16px;display:flex}#sidebar.collapsed .lang-row{visibility:hidden}#login-window .lg{position:absolute;top:16px;right:16px;z-index:20}
   </style>
+  <style>
+    /* จอมือถือ: เมนูลอยทับเนื้อหา แอปกว้างเต็มจอ */
+    @media (max-width: 760px) {
+      #main { margin-left: 0; padding: 44px 0 0; height: 100vh; height: 100dvh; }
+      .iframe-shell { border: 0; border-radius: 0; box-shadow: none; }
+      .sidebar-hint-button, #sidebar.collapsed ~ .sidebar-hint-button { display: flex; align-items: center; justify-content: flex-start; gap: 10px; position: fixed; inset: 0 0 auto 0; transform: none; width: 100%; height: 44px; padding: 0 16px; border-radius: 0; writing-mode: horizontal-tb; font-size: 14px; letter-spacing: 0; box-shadow: none; z-index: 90; }
+      .sidebar-hint-button::before { content: ""; width: 18px; height: 12px; border: solid #fff; border-width: 2px 0; background: linear-gradient(#fff, #fff) center/100% 2px no-repeat; }
+      #sidebar { width: min(var(--sidebar-w), 84vw); }
+      #sidebar:not(.collapsed) { box-shadow: 0 0 0 100vmax rgba(15,23,42,.45); }
+      #sidebar:not(.collapsed) ~ #main { pointer-events: none; }
+      #sec-settings.page-section.active { max-height: calc(100dvh - 44px); padding: 14px; }
+      #sec-settings .overflow-x-auto, #sec-settings table { max-width: 100%; }
+    }
+  </style>
 </head>
 <body>
 

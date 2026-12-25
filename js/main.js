@@ -143,3 +143,16 @@ window.loadPage = function(sectionId, element, customTitle = null) {
     setTimeout(function() { initImpactGlass(); }, 100);
   }
 };
+
+// จอมือถือ: เริ่มแบบปิดเมนูไว้ และปิดเมนูให้เองหลังเลือกหน้า
+(function () {
+  const small = window.matchMedia('(max-width: 760px)');
+  const close = function () {
+    const sidebar = document.getElementById('sidebar');
+    if (small.matches && sidebar) sidebar.classList.add('collapsed');
+  };
+  close();
+  document.addEventListener('click', function (e) {
+    if (e.target instanceof Element && e.target.closest('#sidebar .nav-item')) close();
+  });
+})();
