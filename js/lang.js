@@ -113,10 +113,58 @@ Admin (ผู้ดูแลระบบ)|Admin
 Manager (ผู้บริหาร)|Manager
 หัวหน้าโครงการ|Project head
 Viewer (ดูอย่างเดียว)|Viewer (view only)
+ปิดใช้งาน|Turned off
+ค้นหาชื่อหรืออีเมล|Search name or e-mail
+ทุกเมนู|All menus
+เฉพาะโครงการที่เลือก|Selected projects only
+เมนูที่เห็น|Menus visible
+ตามตำแหน่ง|Same as role
+กำหนดเฉพาะคนนี้|Just for this person
+ตั้งรหัสผ่านใหม่|Set a new password
+รหัสผ่านใหม่|New password
+ปิดแล้วเข้าสู่ระบบไม่ได้ ข้อมูลยังอยู่|When off, this person cannot sign in. Their data stays.
+ค้นหารหัสหรือชื่อโครงการ|Search project code or name
+ผู้ใช้ใหม่|New user
+สุ่มให้|Generate
+จดหรือส่งให้เจ้าของบัญชีก่อนกดบันทึก ระบบจะให้เปลี่ยนเองตอนเข้าใช้ครั้งแรก|Write it down or send it to the owner before saving. They will be asked to change it at first sign-in.
+อย่างน้อย 8 ตัว|At least 8 characters
+เฉพาะที่ผูกกับแต่ละคน|Only those linked to each person
+เปิดทั้งหมด|Turn all on
+ปิดทั้งหมด|Turn all off
+คัดลอกจาก|Copy from
+คัดลอกจากตำแหน่งอื่น|Copy from another role
+คัดลอกแล้ว ตรวจดูก่อนกดบันทึก|Copied. Check it, then save.
+เห็นทุกหน้า|All pages
+อัปเดตความคืบหน้า|Update progress
+เพิ่ม แก้ไข ลบข้อมูล|Add, edit and delete data
+ดูวิธีคำนวณ|See how it is calculated
+เปิดใช้ตำแหน่งนี้|This role is active
+ปิดแล้วจะเลือกให้ผู้ใช้ใหม่ไม่ได้|When off, it cannot be given to new users
+ยังไม่บันทึก|Not saved yet
+ทั้งหมด|All
+กำลังบันทึก|Saving
+เพิ่มโครงการ|Add project
+ไม่พบผู้ใช้ที่ค้นหา|No matching users
+ยังไม่มีโครงการ เพิ่มได้ที่แท็บโครงการ|No projects yet. Add them in the Projects tab.
+อีเมลนี้มีอยู่แล้ว|This e-mail is already used
+เลือกตำแหน่งก่อน|Choose a role first
+เลือกโครงการอย่างน้อย 1 โครงการ|Choose at least 1 project
+เลือกเมนูอย่างน้อย 1 เมนู|Choose at least 1 menu
+รหัสผ่านต้องมีอย่างน้อย 8 ตัว|The password needs at least 8 characters
+เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง|Could not connect. Try again.
+ลองใหม่|Try again
+บันทึกไม่สำเร็จ|Could not save
+บันทึกสิทธิ์แล้ว มีผลเมื่อผู้ใช้เปิดหน้าครั้งถัดไป|Access saved. It applies the next time each user opens a page.
+ต้องเหลืออย่างน้อย 1 หน้า ถ้าไม่ให้เห็นเลย ให้ปิดสวิตช์ของเมนูนี้|At least 1 page must stay on. To hide it completely, turn this menu off.
+ผู้ดูแลระบบเห็นทุกเมนูและทุกโครงการเสมอ แก้ไม่ได้ เพื่อกันล็อกตัวเองออกจากหน้านี้|Admins always see every menu and project. This cannot be changed, so you cannot lock yourself out.
+ยังไม่ได้บันทึก ปิดเลยหรือไม่|You have unsaved changes. Close anyway?
+มีคนกำลังบันทึกอยู่ ลองใหม่อีกครั้ง|Someone else is saving. Try again.
+ลบบัญชีตัวเองไม่ได้|You cannot delete your own account
+ต้องเหลือ Admin อย่างน้อย 1 คนในระบบ|At least 1 admin must remain
 อยู่ระหว่างพัฒนา|In development`;
 var LANG_TH_R=[];
 var LANG_EN_R=[
-[/^กำลังโหลดเนื้อหาสำหรับโมดูล (.+?)\.\.\.$/,'Loading $1...'],[/^ลบผู้ใช้ (.+?) \?$/,'Delete user $1?'],[/^ไม่สามารถเชื่อมต่อฐานข้อมูลสิทธิ์ส่วนกลางได้: (.+)$/,'Could not reach the sign-in service: $1'],[/^(.+) \(เฉพาะ Admin\)$/,'$1 (Admin only)'],[/^(\d+) โครงการ$/,'$1 projects'],[/^(\d+) หน้า$/,'$1 pages'],[/^(\d+) คน$/,'$1 people']
+[/^กำลังโหลดเนื้อหาสำหรับโมดูล (.+?)\.\.\.$/,'Loading $1...'],[/^ลบผู้ใช้ (.+?) \?$/,'Delete user $1?'],[/^ไม่สามารถเชื่อมต่อฐานข้อมูลสิทธิ์ส่วนกลางได้: (.+)$/,'Could not reach the sign-in service: $1'],[/^(.+) \(เฉพาะ Admin\)$/,'$1 (Admin only)'],[/^(\d+) โครงการ$/,'$1 projects'],[/^(\d+) หน้า$/,'$1 pages'],[/^(\d+) คน$/,'$1 people'],[/^(\d+) เมนู$/,'$1 menus'],[/^เห็น (\d+) จาก (\d+) หน้า$/,'$1 of $2 pages'],[/^เอาออก (.+)$/,'Remove $1'],[/^ชื่อโครงการ (.+)$/,'Project name $1'],[/^ใช้งาน (.+)$/,'Active $1'],[/^ลบ (.+)$/,'Delete $1'],[/^ใส่ชื่อโครงการ (.+)$/,'Enter a name for $1'],[/^มีรหัส (.+) อยู่แล้ว$/,'$1 is already in the list'],[/^(.+) จะไม่เห็นเมนูใดเลย บันทึกหรือไม่$/,'$1 will not see any menu. Save anyway?'],[/^มีผู้ใช้ (\d+) คนผูกกับ (.+) ลบออกจากรายการหรือไม่$/,'$1 users are linked to $2. Remove it from the list?']
 ];
 
 /* โหมดภาษา ไทย / อังกฤษ — ไฟล์นี้เหมือนกันทุกแอป แก้ที่ไหนต้องคัดลอกไปทุกแอป (คำแปลของแต่ละแอปอยู่ในไฟล์ LangWords)
@@ -374,7 +422,7 @@ var LANG=(function(){
     if((d.omaLangSet==='th'||d.omaLangSet==='en')&&d.omaLangSet!==cur) apply(d.omaLangSet);
   });
   if(window.top!==window) try{ window.top.postMessage({omaLangAsk:1},'*'); }catch(e){}
-  function button(){ return '<span class="lg" role="group" aria-label="ภาษา / Language"><button type="button" data-l="th" lang="th" onclick="LANG.set(\'th\')">ไทย</button><button type="button" data-l="en" lang="en" onclick="LANG.set(\'en\')">EN</button></span>'; }
+  function button(){ return '<span class="lg" role="group" aria-label="ภาษา / Language"><button type="button" data-l="th" lang="th" onclick="LANG.set(\'th\')">TH</button><button type="button" data-l="en" lang="en" onclick="LANG.set(\'en\')">EN</button></span>'; }
   var at=document.querySelector(window.LANG_AT||'body'); if(at) at.insertAdjacentHTML(window.LANG_POS||'beforeend',button());
   if(cur) walk(document.body); mark();
   return {set:set,button:button,mark:mark,tr:tr,get:function(){ return cur; }};

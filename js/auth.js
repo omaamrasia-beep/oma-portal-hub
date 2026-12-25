@@ -134,7 +134,7 @@ function buildPortalUI(menus, user) {
       const srcAttr = isDefault ? `src="${frameUrl}"` : `data-src="${frameUrl}"`;
       section.innerHTML = `
         <div class="iframe-shell">
-          <div class="iframe-loading">${skeletonPageHTML()}</div>
+          <div class="iframe-loading">${appSkeletonHTML(menu.id) || skeletonPageHTML()}</div>
           <iframe ${srcAttr} allow="clipboard-write" style="width: 100%; height: 100%; border: none;" onload="if(!this.getAttribute('src'))return;var f=this;setTimeout(function(){frameReady(f)},3000)"></iframe>
         </div>`;
     } else if (menu.id === 'sec-settings' && typeof renderSettingsModule === 'function') {
@@ -157,6 +157,8 @@ function buildPortalUI(menus, user) {
     }
   });
 
+  // ผู้ดูแลระบบ: เตรียมข้อมูลหน้าตั้งค่าสิทธิ์ไว้ก่อนกด
+  if (menus.some(m => m.id === 'sec-settings')) setTimeout(() => typeof prefetchSettings === 'function' && prefetchSettings(), 2500);
   preloadApps(menus);
 }
 
@@ -321,7 +323,7 @@ function rememberAccess(menus, u) {
 function readAccess(token) {
   try { const a = JSON.parse(localStorage.getItem('oma_access')); return a && a.token === token && Array.isArray(a.menus) && a.menus.length ? a : null; } catch (e) { return null; }
 }
-function forgetAccess() { localStorage.removeItem('oma_token'); localStorage.removeItem('oma_access'); }
+function forgetAccess() { localStorage.removeItem('oma_token'); localStorage.removeItem('oma_access'); sessionStorage.removeItem('oma_settings'); }
 const pageSlug = id => String(id).replace(/^sec-/, '').replace(/-dash$/, '');
 function wantedPage(menus) {
   const h = decodeURIComponent(location.hash.slice(1)), m = h && menus.find(x => pageSlug(x.id) === h);

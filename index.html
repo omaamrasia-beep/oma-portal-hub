@@ -196,6 +196,11 @@
     ========================================== */
     .sk { display: block; border-radius: 8px; background: linear-gradient(90deg, #ECEDF0 25%, #F6F6F8 45%, #ECEDF0 65%); background-size: 200% 100%; animation: skShimmer 1.3s ease-in-out infinite; }
     @keyframes skShimmer { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+    /* โครงร่างรายแอป (js/skeleton.js) สลับแบบตามความกว้างของพื้นที่แอป ไม่ใช่ของจอ */
+    .skx-wrap{height:100%;overflow:hidden;container-type:inline-size}
+    .skx{position:relative;height:1000px;overflow:hidden;animation:skx 1.5s ease-in-out infinite}.skx i{position:absolute;background:#E4E7EC}.skx .c{background:#fff;border:1px solid #EAECEF;box-sizing:border-box}@keyframes skx{50%{opacity:.62}}
+    .skx.m{display:none}@container (max-width:700px){.skx.m{display:block}.skx.d{display:none}}
+    @media(prefers-reduced-motion:reduce){.skx{animation:none}}
     .sk-page { padding: 12px 16px; display: flex; flex-direction: column; gap: 16px; height: 100%; box-sizing: border-box; }
     .sk-row { display: flex; gap: 14px; }
     .sk-grow { flex: 1; min-width: 0; }
@@ -207,15 +212,19 @@
   </style>
 
   <script src="js/main.js" defer></script>
+  <script src="js/skeleton.js" defer></script>
   <script src="js/auth.js" defer></script>
   <script src="js/settings.js" defer></script>
   <script src="js/lang.js" defer></script>
   <style>
-.lg{display:inline-flex;border:1px solid #D5DBE5;border-radius:9px;overflow:hidden;background:#fff;flex:none}
-.lg button{all:unset;box-sizing:border-box;cursor:pointer;min-width:44px;height:36px;padding:0 11px;text-align:center;font:600 13px/36px 'IBM Plex Sans Thai',Inter,sans-serif;color:#3C434F}
-.lg button+button{border-left:1px solid #D5DBE5}
-.lg button:hover{background:#F1F3F7}.lg button[aria-pressed=true]{background:#101317;color:#fff}
-.lg button:focus-visible{outline:3px solid #2563EB;outline-offset:-3px}
+.lg{position:relative;display:inline-flex;flex:none;padding:3px;border-radius:999px;background:#E6E9EF;isolation:isolate}
+.lg::before{content:"";position:absolute;z-index:-1;top:3px;bottom:3px;left:3px;width:36px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(16,19,23,.22);transition:transform .22s cubic-bezier(.3,.9,.4,1)}
+.lg:has([data-l=en][aria-pressed=true])::before{transform:translateX(36px)}
+.lg button{all:unset;box-sizing:border-box;position:relative;cursor:pointer;width:36px;height:26px;text-align:center;border-radius:999px;font:600 12px/26px 'IBM Plex Sans Thai',Inter,sans-serif;color:#566070;transition:color .2s}
+.lg button::after{content:"";position:absolute;inset:-9px 0}
+.lg button:hover{color:#101317}.lg button[aria-pressed=true]{color:#C81E1E}
+.lg button:focus-visible{outline:3px solid #2563EB;outline-offset:0}
+@media(prefers-reduced-motion:reduce){.lg::before,.lg button{transition:none}}
 @media print{.lg{display:none!important}}
 #sidebar .lang-row{padding:10px 16px;display:flex}#sidebar.collapsed .lang-row{visibility:hidden}#login-window .lg{position:absolute;top:16px;right:16px;z-index:20}
   </style>
@@ -234,11 +243,12 @@
     }
   </style>
   <link rel="stylesheet" href="css/shell.css">
+  <link rel="stylesheet" href="css/settings.css">
 </head>
 <body>
 
   <div id="login-window" class="flex items-center justify-center h-screen w-screen bg-[#F5F5F7] relative p-4 z-[200]">
-    <span class="lg" role="group" aria-label="ภาษา / Language"><button type="button" data-l="th" lang="th" onclick="LANG.set('th')">ไทย</button><button type="button" data-l="en" lang="en" onclick="LANG.set('en')">EN</button></span>
+    <span class="lg" role="group" aria-label="ภาษา / Language"><button type="button" data-l="th" lang="th" onclick="LANG.set('th')">TH</button><button type="button" data-l="en" lang="en" onclick="LANG.set('en')">EN</button></span>
     <form class="login-card" onsubmit="executeAuth();return false" novalidate>
       <img src="https://img1.pic.in.th/images/AMR_LOGO_01_NO_BG.png" alt="AMR Asia">
       <h2>OMA One Stop Service</h2>
@@ -257,7 +267,7 @@
         <div class="logo-text">OMA<span>Management System</span></div>
       </div>
       <div class="sidebar-nav" id="sidebarNavContainer"></div>
-      <div class="lang-row"><span class="lg" role="group" aria-label="ภาษา / Language"><button type="button" data-l="th" lang="th" onclick="LANG.set('th')">ไทย</button><button type="button" data-l="en" lang="en" onclick="LANG.set('en')">EN</button></span></div>
+      <div class="lang-row"><span class="lg" role="group" aria-label="ภาษา / Language"><button type="button" data-l="th" lang="th" onclick="LANG.set('th')">TH</button><button type="button" data-l="en" lang="en" onclick="LANG.set('en')">EN</button></span></div>
       <div class="who" id="whoBox"></div>
       <button type="button" class="sidebar-footer" onclick="logoutUser()" title="ออกจากระบบ">
         <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
