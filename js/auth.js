@@ -127,7 +127,7 @@ function buildPortalUI(menus) {
       section.innerHTML = `
         <div class="iframe-shell">
           <div class="iframe-loading">${skeletonPageHTML()}</div>
-          <iframe ${srcAttr} allow="clipboard-write" style="width: 100%; height: 100%; border: none;" onload="var o=this.previousElementSibling;setTimeout(function(){o.classList.add('hide')},10000)"></iframe>
+          <iframe ${srcAttr} allow="clipboard-write" style="width: 100%; height: 100%; border: none;" onload="if(!this.getAttribute('src'))return;var o=this.previousElementSibling;setTimeout(function(){o.classList.add('hide')},3000)"></iframe>
         </div>`;
     } else if (menu.id === 'sec-settings' && typeof renderSettingsModule === 'function') {
       // หน้า Authorization — เรนเดอร์จริงจาก js/settings.js (ไม่ใช่ placeholder)
@@ -242,7 +242,10 @@ document.addEventListener('DOMContentLoaded', checkExistingSession);
 // (iframe.onload ของ GAS ยิงก่อนเนื้อหาจริงเรนเดอร์ ทำให้เคยเห็นหน้าขาวเปล่า)
 window.addEventListener('message', function(e) {
   if (!e.data || !e.data.omaChildReady) return;
-  document.querySelectorAll('.page-section.active .iframe-loading').forEach(function(el) { el.classList.add('hide'); });
+  // ซ่อนเฉพาะโครงโหลดของแอปที่ส่งสัญญาณมา (แอปอื่นที่ยังโหลดไม่เสร็จไม่ถูกซ่อนไปด้วย)
+  var frames = Array.prototype.slice.call(document.querySelectorAll('.iframe-shell iframe')), w = e.source, hit = null;
+  for (var i = 0; w && !hit && i < 6; i++) { hit = frames.filter(function(f) { return f.contentWindow === w; })[0]; if (w === w.parent) break; w = w.parent; }
+  if (hit) hit.previousElementSibling.classList.add('hide');
 });
 
 // คัดลอกภาพผังองค์กรจากแอปลูก (Employee) — แอปลูกอยู่ใน iframe ซ้อนจึงเขียน clipboard เองไม่ได้

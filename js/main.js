@@ -18,7 +18,7 @@ function switchModule(targetId, element, title) {
             // ส่ง token ของ session ให้แอปลูกยืนยันสิทธิ์กับ Hub (ชื่อ key ต้องตรงกับที่ auth.js เก็บไว้)
       const tk = sessionStorage.getItem('oma_token') || '';
       const base = lazyFrame.dataset.src;
-      lazyFrame.src = tk
+      lazyFrame.src = tk && base.indexOf('portalToken=') === -1
         ? base + (base.indexOf('?') === -1 ? '?' : '&') + 'portalToken=' + encodeURIComponent(tk)
         : base;
       lazyFrame.removeAttribute('data-src');
