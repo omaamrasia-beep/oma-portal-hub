@@ -38,7 +38,8 @@ async function executeAuth() {
   const email = document.getElementById('inputEmail').value;
   const password = document.getElementById('inputPassword').value;
   
-  if(!email || !password) { alert('กรุณากรอกข้อมูลให้ครบถ้วน'); return; }
+  loginMessage('');
+  if(!email || !password) { loginMessage('กรุณากรอกข้อมูลให้ครบถ้วน'); return; }
   
   btn.disabled = true;
   btn.innerHTML = `กำลังตรวจสอบ...`;
@@ -57,22 +58,23 @@ async function executeAuth() {
       document.getElementById('portal-workspace').style.display = 'block';
 
       // ส่งรายการเมนูที่ได้รับสิทธิ์ไปวาดโครงสร้างหน้าเว็บ
-      buildPortalUI(result.menus);
+      rememberAccess(result.menus, result.user || result);
+      buildPortalUI(result.menus, result.user || result);
     } else {
-      alert(result.message);
+      loginMessage(result.message);
       btn.disabled = false;
       btn.innerHTML = 'เข้าสู่ระบบ';
     }
   } catch (err) {
     console.error('Auth request failed:', err);
-    alert('ไม่สามารถเชื่อมต่อฐานข้อมูลสิทธิ์ส่วนกลางได้: ' + (err.message || err));
+    loginMessage('เชื่อมต่อระบบไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง');
     btn.disabled = false;
     btn.innerHTML = 'เข้าสู่ระบบ';
   }
 }
 
 // คัดลอกเฉพาะฟังก์ชันนี้ไปแทนที่ฟังก์ชันเดิมใน js/auth.js ของคุณครับ
-function buildPortalUI(menus) {
+function buildPortalUI(menus, user) {
   // กันเรียกซ้ำสอง (ดูคำอธิบาย _portalBuilt ด้านบน) — ถ้าเคย build ไปแล้วรอบหนึ่งใน
   // การโหลดหน้าเว็บครั้งนี้ ไม่ต้อง build ซ้ำอีกไม่ว่าใครจะเรียกมา
   if (_portalBuilt) return;
@@ -83,9 +85,12 @@ function buildPortalUI(menus) {
 
   navContainer.innerHTML = '';
   mainContainer.innerHTML = '';
+  showWho(user);
+  // เปิดหน้าล่าสุดที่ดูอยู่ (กด F5 แล้วไม่เด้งกลับหน้าแรก) หรือหน้าที่ระบุในลิงก์ เช่น #finance
+  const startIdx = Math.max(0, menus.findIndex(m => m.id === wantedPage(menus)));
   
   menus.forEach((menu, idx) => {
-    const isDefault = idx === 0;
+    const isDefault = idx === startIdx;
     
     // 1. สร้างปุ่มเมนูใน Sidebar ด้านซ้าย
     const navLink = document.createElement('a');
@@ -93,6 +98,8 @@ function buildPortalUI(menus) {
     // (.nav-item มี cursor:pointer อยู่แล้ว) — role/tabindex/keydown ให้ใช้คีย์บอร์ดได้เหมือนเดิม
     navLink.setAttribute('role', 'button');
     navLink.tabIndex = 0;
+    navLink.dataset.page = menu.id;
+    navLink.title = menu.label;
     navLink.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.click(); }
     });
@@ -131,7 +138,9 @@ function buildPortalUI(menus) {
         </div>`;
     } else if (menu.id === 'sec-settings' && typeof renderSettingsModule === 'function') {
       // หน้า Authorization — เรนเดอร์จริงจาก js/settings.js (ไม่ใช่ placeholder)
-      renderSettingsModule(section);
+      // โหลดเมื่อเปิดหน้านี้จริงเท่านั้น (ดู switchModule ใน main.js) ไม่ต้องดึงข้อมูลทุกครั้งที่เข้าเว็บ
+      if (isDefault) renderSettingsModule(section);
+      else section.dataset.lazy = '1';
     } else {
       // ส่วนเผื่อเลือกในอนาคต หากมีหน้าจอภายในหน้าบ้านเอง
       section.innerHTML = `
@@ -140,12 +149,7 @@ function buildPortalUI(menus) {
         </div>`;
     }
 
-    if (isDefault) {
-      const pageTitle = document.getElementById('pageTitle');
-      if (pageTitle) {
-        pageTitle.innerText = menu.label;
-      }
-    }
+    if (isDefault) rememberPage(menu.id, menu.label);
   });
 
   // [SPEED] ปลุกแอปลูกที่ยังไม่ได้เปิด (เฉพาะที่รองรับ ?warm=1 — Hub ส่ง warm:true มาใน menus)
@@ -206,33 +210,106 @@ async function checkExistingSession() {
   const token = localStorage.getItem('oma_token');
   if (!token) return; // ไม่มี session เดิม ให้แสดงหน้า login ตามปกติ
 
-  showWorkspaceSkeleton();   // มี token -> โชว์โครงหน้าระหว่างรอ verify แทนหน้า login ที่จะหายไปเอง
+  // เคยเข้าแล้วในเครื่องนี้: วาดเมนูจากที่จำไว้ทันที แล้วตรวจสิทธิ์ตามหลัง
+  // (แอปลูกทุกตัวตรวจ token กับ Hub เองอยู่แล้ว ข้อมูลจึงไม่หลุดถ้า token หมดอายุ)
+  const known = readAccess(token);
+  if (known) {
+    window.AUTH_TOKEN = token;
+    document.getElementById('login-window').style.display = 'none';
+    document.getElementById('portal-workspace').style.display = 'block';
+    buildPortalUI(known.menus, known.user);
+  } else showWorkspaceSkeleton();
+
   try {
     const result = await postAuth({ action: 'verify', token });
+    if (localStorage.getItem('oma_token') !== token) return;   // ออกจากระบบหรือเข้าใหม่ไประหว่างรอ
 
     if (result.success) {
-      // Session ยังใช้ได้ -> ข้ามหน้า Login ไปเลย
       window.AUTH_TOKEN = token;
+      rememberAccess(result.menus, result);
+      if (known) {
+        // ผู้ดูแลเปลี่ยนสิทธิ์ไปแล้ว -> วาดใหม่ให้ตรงกับสิทธิ์ปัจจุบัน
+        if (JSON.stringify(known.menus) !== JSON.stringify(result.menus)) location.reload();
+        else showWho(result);
+        return;
+      }
       const loginWindow = document.getElementById('login-window');
       if (loginWindow) loginWindow.remove();
       document.getElementById('portal-workspace').style.display = 'block';
-      buildPortalUI(result.menus);
+      buildPortalUI(result.menus, result);
     } else {
       // token หมดอายุ หรือสิทธิ์ถูกถอน -> ล้าง session เก่าทิ้ง
-      localStorage.removeItem('oma_token');
-      hideWorkspaceSkeleton();
+      forgetAccess();
+      if (known) location.reload();
+      else hideWorkspaceSkeleton();
     }
   } catch (err) {
     console.warn('ไม่สามารถตรวจสอบ session เดิมได้:', err);
-    hideWorkspaceSkeleton();
+    if (known) networkNote();
+    else hideWorkspaceSkeleton();
   }
 }
 
 // 🔓 ฟังก์ชัน Logout
 function logoutUser() {
-  localStorage.removeItem('oma_token');
+  const token = localStorage.getItem('oma_token');
+  // แจ้ง Hub ให้ยกเลิก token ด้วย ไม่ใช่แค่ลืมในเครื่องนี้
+  if (token) fetch(AUTH_API_ENDPOINT, { method: 'POST', body: JSON.stringify({ action: 'logout', token }), keepalive: true, mode: 'no-cors' }).catch(() => {});
+  forgetAccess();
+  localStorage.removeItem('oma_page');
   window.AUTH_TOKEN = '';
+  history.replaceState(null, '', location.pathname);
   location.reload(); // รีเฟรชหน้าใหม่ทั้งหมด กลับไปหน้า Login
+}
+
+// ===== จำสิทธิ์และหน้าล่าสุดในเครื่องนี้ =====
+function rememberAccess(menus, u) {
+  try { localStorage.setItem('oma_access', JSON.stringify({ token: localStorage.getItem('oma_token'), menus, user: { name: u && u.name, email: u && u.email, roleLabel: u && u.roleLabel } })); } catch (e) { /* จำไม่ได้ก็แค่ช้าเหมือนเดิม */ }
+}
+function readAccess(token) {
+  try { const a = JSON.parse(localStorage.getItem('oma_access')); return a && a.token === token && Array.isArray(a.menus) && a.menus.length ? a : null; } catch (e) { return null; }
+}
+function forgetAccess() { localStorage.removeItem('oma_token'); localStorage.removeItem('oma_access'); }
+const pageSlug = id => String(id).replace(/^sec-/, '').replace(/-dash$/, '');
+function wantedPage(menus) {
+  const h = decodeURIComponent(location.hash.slice(1)), m = h && menus.find(x => pageSlug(x.id) === h);
+  return m ? m.id : localStorage.getItem('oma_page');
+}
+function rememberPage(id, label) {
+  try { localStorage.setItem('oma_page', id); } catch (e) { /* ข้าม */ }
+  if (location.hash.slice(1) !== pageSlug(id)) history.replaceState(null, '', '#' + pageSlug(id));
+  const t = document.getElementById('pageTitle');
+  if (t) t.textContent = label;
+  document.title = label + ' · OMA One Stop Service';
+}
+window.addEventListener('hashchange', function() {
+  const n = [].find.call(document.querySelectorAll('.nav-item'), x => pageSlug(x.dataset.page) === decodeURIComponent(location.hash.slice(1)));
+  if (n && !n.classList.contains('active')) n.click();
+});
+
+function showWho(u) {
+  const box = document.getElementById('whoBox'), name = u && (u.name || u.email);
+  if (!box || !name) return;
+  box.innerHTML = '<span class="who-a"></span><div class="who-t"><b></b><span></span></div>';
+  box.title = name;
+  box.children[0].textContent = (name.match(/[A-Za-zก-ฮ0-9]/) || ['?'])[0].toUpperCase();
+  box.querySelector('b').textContent = name;
+  box.querySelector('.who-t span').textContent = u.roleLabel || '';
+}
+function loginMessage(t) { document.getElementById('loginMsg').textContent = t || ''; }
+function togglePassword() {
+  const i = document.getElementById('inputPassword'), b = document.getElementById('pwShow'), show = i.type === 'password';
+  i.type = show ? 'text' : 'password';
+  b.textContent = show ? 'ซ่อน' : 'แสดง';
+  b.setAttribute('aria-pressed', String(show));
+  i.focus();
+}
+function networkNote() {
+  const d = document.createElement('div');
+  d.className = 'net-note'; d.setAttribute('role', 'status');
+  d.textContent = 'เชื่อมต่อระบบไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง';
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 8000);
 }
 
 // เรียกเช็ค session ทันทีที่หน้าเว็บโหลดเสร็จ

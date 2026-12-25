@@ -8,7 +8,7 @@
   <!-- [SPEED] เปิดการเชื่อมต่อไปยัง Apps Script ล่วงหน้า (ตัด DNS/TLS ~100-300ms ตอนโหลด iframe แรกและ login) -->
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Bai+Jamjuree:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.css">
   <link rel="stylesheet" href="vendor/tailwind.css">
   <!-- Chart.js และ lucide เอาออกแล้ว — ไม่มีที่ไหนในหน้านี้เรียกใช้เลย (กราฟที่เห็นทั้งหมด
@@ -233,33 +233,21 @@
       #sec-settings .overflow-x-auto, #sec-settings table { max-width: 100%; }
     }
   </style>
+  <link rel="stylesheet" href="css/shell.css">
 </head>
 <body>
 
   <div id="login-window" class="flex items-center justify-center h-screen w-screen bg-[#F5F5F7] relative p-4 z-[200]">
     <span class="lg" role="group" aria-label="ภาษา / Language"><button type="button" data-l="th" lang="th" onclick="LANG.set('th')">ไทย</button><button type="button" data-l="en" lang="en" onclick="LANG.set('en')">EN</button></span>
-    <div class="absolute inset-0 bg-gradient-to-tr from-red-100 to-transparent opacity-50 z-0"></div>
-    <div class="w-full max-w-md bg-white/80 backdrop-blur-md rounded-2xl border border-gray-200/50 p-8 shadow-xl z-10">
-      <div class="text-center mb-6">
-        <img src="https://img1.pic.in.th/images/AMR_LOGO_01_NO_BG.png" class="h-12 mx-auto object-contain mb-3" alt="AMR Logo">
-        <h2 class="text-xl font-bold font-heading text-gray-800">OMA One Stop Service</h2>
-        <p class="text-xs text-gray-400 mt-1">กรุณาเข้าสู่ระบบเพื่อใช้งานระบบบริหารจัดการ</p>
-      </div>
-      
-      <div class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-gray-500 mb-1">EMAIL ADDRESS</label>
-          <input type="email" id="inputEmail" placeholder="username@amrasia.com" class="w-full p-3 bg-white/60 border border-gray-200 rounded-xl font-sans text-sm outline-none focus:border-red-500 transition-all">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-gray-500 mb-1">PASSWORD</label>
-          <input type="password" id="inputPassword" placeholder="••••••••" class="w-full p-3 bg-white/60 border border-gray-200 rounded-xl font-sans text-sm outline-none focus:border-red-500 transition-all">
-        </div>
-        <button onclick="executeAuth()" id="btnLogin" class="w-full bg-[#D62828] hover:bg-red-700 text-white font-heading font-semibold py-3 rounded-xl shadow-lg transition-all mt-2 flex items-center justify-center gap-2">
-          <span>เข้าสู่ระบบ</span>
-        </button>
-      </div>
-    </div>
+    <form class="login-card" onsubmit="executeAuth();return false" novalidate>
+      <img src="https://img1.pic.in.th/images/AMR_LOGO_01_NO_BG.png" alt="AMR Asia">
+      <h2>OMA One Stop Service</h2>
+      <p class="sub">กรุณาเข้าสู่ระบบเพื่อใช้งานระบบบริหารจัดการ</p>
+      <div class="f"><label for="inputEmail">อีเมล</label><input type="email" id="inputEmail" name="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"></div>
+      <div class="f"><label for="inputPassword">รหัสผ่าน</label><input type="password" id="inputPassword" name="password" autocomplete="current-password"><button type="button" id="pwShow" aria-pressed="false" onclick="togglePassword()">แสดง</button></div>
+      <div id="loginMsg" role="alert"></div>
+      <button type="submit" id="btnLogin">เข้าสู่ระบบ</button>
+    </form>
   </div>
 
   <div id="portal-workspace" style="display: none;">
@@ -270,17 +258,17 @@
       </div>
       <div class="sidebar-nav" id="sidebarNavContainer"></div>
       <div class="lang-row"><span class="lg" role="group" aria-label="ภาษา / Language"><button type="button" data-l="th" lang="th" onclick="LANG.set('th')">ไทย</button><button type="button" data-l="en" lang="en" onclick="LANG.set('en')">EN</button></span></div>
-      <div class="sidebar-footer" onclick="logoutUser()" style="color: var(--danger); cursor: pointer;">
+      <div class="who" id="whoBox"></div>
+      <button type="button" class="sidebar-footer" onclick="logoutUser()" title="ออกจากระบบ">
         <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
-        <span class="nav-label text-sm">ออกจากระบบ</span>
-      </div>
-      <div style="text-align:center; font-size:10px; color:#999; opacity:0.6; padding:4px 0 10px; user-select:none; pointer-events:none;">
-        Developed by Pallin.J & Parichat.S<br>Story by Thakhun.C
-      </div>
+        <span class="nav-label">ออกจากระบบ</span>
+      </button>
+      <div class="credit">Developed by Pallin.J &amp; Parichat.S<br>Story by Thakhun.C</div>
+      <button type="button" id="navToggle" onclick="toggleSidebar()" aria-label="ย่อหรือขยายเมนู" title="ย่อหรือขยายเมนู"><i class="bi bi-chevron-left"></i></button>
     </nav>
 
-    <button class="sidebar-hint-button" onclick="toggleSidebar()" title="เปิดเมนู">
-      <span>MENU</span>
+    <button class="sidebar-hint-button" onclick="toggleSidebar()" aria-label="เปิดเมนู">
+      <span id="pageTitle">เมนู</span>
     </button>
 
     <main id="main"></main>

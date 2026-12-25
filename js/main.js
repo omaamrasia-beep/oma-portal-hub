@@ -10,6 +10,7 @@ function switchModule(targetId, element, title) {
   const targetSection = document.getElementById(targetId);
   if(targetSection) {
     targetSection.classList.add('active');
+    if (targetSection.dataset.lazy) { delete targetSection.dataset.lazy; renderSettingsModule(targetSection); }
 
     // โหลด iframe ของ child app แบบ lazy — ตั้ง src จริงตอนคลิกเปิดครั้งแรกเท่านั้น
     // (ดูจุดตั้ง data-src ใน buildPortalUI ของ js/auth.js)
@@ -25,10 +26,7 @@ function switchModule(targetId, element, title) {
     }
   }
 
-  const pageTitle = document.getElementById('pageTitle');
-  if (pageTitle) {
-    pageTitle.innerText = title;
-  }
+  rememberPage(targetId, title);
 }
 
 // ฟังก์ชันย่อขยายแถบเมนูด้านข้าง
@@ -45,6 +43,7 @@ function isSidebarInteractionTarget(target) {
 function collapseSidebarOnOutsideInteraction(event) {
   const sidebar = document.getElementById('sidebar');
   if (!sidebar || sidebar.classList.contains('collapsed')) return;
+  if (window.innerWidth > 760) return;   // จอใหญ่: เมนูอยู่กับที่ ย่อ/ขยายเมื่อกดปุ่มเท่านั้น
   if (isSidebarInteractionTarget(event.target)) return;
   sidebar.classList.add('collapsed');
 }
@@ -67,7 +66,8 @@ window.addEventListener('blur', function () {
 
 // ฟังก์ชันย่อ/ขยาย Sidebar หลัก
 window.toggleSidebar = function() { 
-  document.getElementById('sidebar').classList.toggle('collapsed'); 
+  const c = document.getElementById('sidebar').classList.toggle('collapsed');
+  if (window.innerWidth > 760) try { localStorage.setItem('oma_nav', c ? 'rail' : 'full'); } catch (e) { /* ข้าม */ }
 };
 
 // ฟังก์ชันเปิด/ปิด เมนูลูก (Submenu)
@@ -151,7 +151,11 @@ window.loadPage = function(sectionId, element, customTitle = null) {
     const sidebar = document.getElementById('sidebar');
     if (small.matches && sidebar) sidebar.classList.add('collapsed');
   };
-  close();
+  const start = function () {
+    document.getElementById('sidebar').classList.toggle('collapsed', small.matches || localStorage.getItem('oma_nav') === 'rail');
+  };
+  start();
+  small.addEventListener('change', start);
   document.addEventListener('click', function (e) {
     if (e.target instanceof Element && e.target.closest('#sidebar .nav-item')) close();
   });

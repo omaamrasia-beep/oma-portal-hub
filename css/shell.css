@@ -1,0 +1,73 @@
+/* หน้าตาใหม่ของ Portal: ฟอนต์เดียวกับแอปลูก, แถบเมนูย่อเป็นไอคอน, หน้าเข้าสู่ระบบ
+   ลบไฟล์นี้กับบรรทัดที่เรียกใน index.html = กลับเป็นหน้าตาเดิม */
+:root { --line: #E3E6EB; --rail-w: 64px; --text-3: #6B7480; }
+body, #pageTitle, h1, h2, h3, h4, h5, h6, .section-title, .card-title, .stat-value, .logo-text, th, .btn, .btn-primary, .btn-ghost, .modal-box h3, .font-heading, .font-sans, button, input, select { font-family: 'IBM Plex Sans Thai', 'Noto Sans Thai', 'Leelawadee UI', Tahoma, sans-serif; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* แถบเมนู */
+#sidebar { border-right: 1px solid var(--line); box-shadow: none; }
+.sidebar-logo { padding: 0 16px; border-color: var(--line); }
+.logo-text { color: var(--text); font-weight: 600; }
+.sidebar-nav { padding: 12px 8px; }
+.nav-item { padding: 0 12px; min-height: 44px; border-radius: 8px; margin-bottom: 2px; }
+.nav-item:hover { background: #F1F3F6; color: var(--text); }
+.nav-item.active { background: #FDECEC; color: #B01E1E; box-shadow: none; }
+.nav-item.active .nav-label { font-weight: 600; }
+.nav-item:focus-visible, #sidebar button:focus-visible, .sidebar-hint-button:focus-visible { outline: 3px solid #2563EB; outline-offset: -3px; }
+#sidebar .sidebar-footer { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: calc(100% - 16px); margin: 0 8px 4px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text-2); cursor: pointer; }
+#sidebar .sidebar-footer:hover { background: #F1F3F6; color: #B01E1E; }
+.who { display: flex; align-items: center; gap: 12px; margin: 0 8px; padding: 12px 8px 8px; border-top: 1px solid var(--line); min-width: 0; }
+.who:empty { display: none; }
+.who-a { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--red); color: #fff; font-weight: 600; display: grid; place-items: center; }
+.who-t { min-width: 0; line-height: 1.35; }
+.who-t b, .who-t span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who-t b { font-size: 14px; font-weight: 600; }
+.who-t span { font-size: 12px; color: var(--text-3); }
+.credit { text-align: center; font-size: 11px; line-height: 1.5; color: var(--text-3); padding: 4px 8px 10px; }
+#navToggle { all: unset; box-sizing: border-box; position: absolute; right: -14px; top: 56px; width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 50%; background: #fff; display: grid; place-items: center; cursor: pointer; font-size: 12px; color: var(--text-2); }
+#navToggle::after { content: ""; position: absolute; inset: -8px; }
+#navToggle:hover { color: #B01E1E; }
+
+/* พื้นที่แอป */
+#main { padding: 0; transition: none; }
+.iframe-shell { border: 0; border-radius: 0; box-shadow: none; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+#sec-settings.page-section.active { max-height: 100vh; padding: 24px; }
+.net-note { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 300; background: #101317; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 14px; }
+
+@media (min-width: 761px) {
+  #sidebar.collapsed { transform: none; width: var(--rail-w); }
+  #sidebar.collapsed ~ #main { margin-left: var(--rail-w); }
+  #sidebar.collapsed ~ .sidebar-hint-button { display: none; }
+  #sidebar.collapsed .logo-text, #sidebar.collapsed .nav-label, #sidebar.collapsed .lang-row, #sidebar.collapsed .who-t, #sidebar.collapsed .credit { display: none; }
+  #sidebar.collapsed .sidebar-logo { padding: 0; justify-content: center; }
+  #sidebar.collapsed .nav-item, #sidebar.collapsed .sidebar-footer { justify-content: center; padding: 0; }
+  #sidebar.collapsed #navToggle i { transform: rotate(180deg); }
+}
+@media (max-width: 760px) {
+  #navToggle { display: none; }
+  #main { padding-top: 48px; }
+  .sidebar-hint-button, #sidebar.collapsed ~ .sidebar-hint-button { height: 48px; background: #fff; color: var(--text); border-bottom: 1px solid var(--line); font-size: 16px; font-weight: 600; }
+  .sidebar-hint-button::before { border-color: var(--text); background: linear-gradient(var(--text), var(--text)) center/100% 2px no-repeat; }
+  .sidebar-hint-button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #sec-settings.page-section.active { max-height: calc(100dvh - 48px); padding: 14px; }
+}
+
+/* หน้าเข้าสู่ระบบ */
+.login-card { width: 100%; max-width: 400px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 32px; z-index: 10; }
+.login-card img { height: 48px; margin: 0 auto 12px; object-fit: contain; }
+.login-card h2 { font-size: 20px; font-weight: 600; text-align: center; }
+.login-card .sub { text-align: center; font-size: 14px; color: var(--text-2); margin: 4px 0 24px; }
+.login-card label { display: block; font-size: 14px; font-weight: 500; margin: 0 0 6px; }
+.login-card .f { position: relative; margin-bottom: 16px; }
+.login-card input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid #C9CFD8; border-radius: 10px; font-size: 16px; background: #fff; color: var(--text); }
+.login-card input:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px var(--red-light); }
+#inputPassword { padding-right: 76px; }
+#pwShow { all: unset; box-sizing: border-box; position: absolute; right: 2px; bottom: 2px; height: 44px; min-width: 60px; padding: 0 12px; text-align: center; font: 600 13px/44px 'IBM Plex Sans Thai', sans-serif; color: var(--text-2); cursor: pointer; border-radius: 8px; }
+#pwShow:focus-visible { outline: 3px solid #2563EB; outline-offset: -3px; }
+#loginMsg { background: #FDECEC; color: #96180F; border-radius: 8px; padding: 10px 14px; font-size: 14px; margin-bottom: 16px; }
+#loginMsg:empty { display: none; }
+#btnLogin { all: unset; box-sizing: border-box; display: block; width: 100%; height: 48px; border-radius: 10px; background: var(--red); color: #fff; font: 600 16px/48px 'IBM Plex Sans Thai', sans-serif; text-align: center; cursor: pointer; }
+#btnLogin:hover { background: #B71C1C; }
+#btnLogin:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
+#btnLogin:disabled { opacity: .65; cursor: default; }

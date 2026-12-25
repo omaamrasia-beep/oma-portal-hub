@@ -35,6 +35,14 @@ var LANG_EN=`กรุณาเข้าสู่ระบบเพื่อใ�
 เข้าสู่ระบบ|Sign in
 ออกจากระบบ|Sign out
 เปิดเมนู|Open menu
+เมนู|Menu
+ย่อหรือขยายเมนู|Collapse or expand the menu
+แสดง|Show
+ซ่อน|Hide
+รหัสผ่าน|Password
+รหัสผ่านไม่ถูกต้อง|Incorrect password
+ไม่พบอีเมลนี้ในระบบ OMA|This e-mail is not registered in OMA
+เชื่อมต่อระบบไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง|Could not connect. Check your internet and try again.
 กำลังตรวจสอบ...|Checking...
 กำลังโหลด|Loading
 กรุณากรอกข้อมูลให้ครบถ้วน|Please fill in both fields
