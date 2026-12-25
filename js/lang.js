@@ -1,6 +1,10 @@
 /* คำแปลของหน้า Portal */
 var LANG_AT='#lang-none', LANG_DEF='';
-var LANG_TH=`Management System|ระบบบริหารจัดการ
+var LANG_TH=`Solar|โซลาร์
+Progress|ความคืบหน้า
+Staff|พนักงาน
+Menu|เมนู
+Management System|ระบบบริหารจัดการ
 EMAIL ADDRESS|อีเมล
 PASSWORD|รหัสผ่าน
 MENU|เมนู
@@ -35,6 +39,16 @@ var LANG_EN=`กรุณาเข้าสู่ระบบเพื่อใ�
 เข้าสู่ระบบ|Sign in
 ออกจากระบบ|Sign out
 เปิดเมนู|Open menu
+เมนูหลัก|Main menu
+เลือกหน้าที่ใช้บ่อย ไม่เกิน 4 หน้า|Pick the pages you use most, up to 4
+เลือกปุ่มบนแถบล่าง|Choose bottom bar buttons
+จัดให้อัตโนมัติ|Choose for me
+ติดตั้งแอปในเครื่องนี้|Install this app
+ติดตั้งแอปบน iPhone|Install on iPhone
+เปิดหน้านี้ด้วย Safari|Open this page in Safari
+กดปุ่มแชร์ (สี่เหลี่ยมมีลูกศรชี้ขึ้น)|Tap Share (the square with an arrow pointing up)
+เลือก "เพิ่มไปยังหน้าจอโฮม" แล้วกด "เพิ่ม"|Choose "Add to Home Screen", then tap "Add"
+เข้าใจแล้ว|Got it
 เมนู|Menu
 ย่อหรือขยายเมนู|Collapse or expand the menu
 แสดง|Show

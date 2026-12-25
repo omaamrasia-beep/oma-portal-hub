@@ -2,7 +2,16 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="OMA">
   <title>OMA One Stop Service</title>
   
   <!-- [SPEED] เปิดการเชื่อมต่อไปยัง Apps Script ล่วงหน้า (ตัด DNS/TLS ~100-300ms ตอนโหลด iframe แรกและ login) -->
@@ -216,6 +225,7 @@
   <script src="js/auth.js" defer></script>
   <script src="js/settings.js" defer></script>
   <script src="js/lang.js" defer></script>
+  <script src="js/pwa.js" defer></script>
   <style>
 .lg{position:relative;display:inline-flex;flex:none;padding:3px;border-radius:999px;background:#E6E9EF;isolation:isolate}
 .lg::before{content:"";position:absolute;z-index:-1;top:3px;bottom:3px;left:3px;width:36px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(16,19,23,.22);transition:transform .22s cubic-bezier(.3,.9,.4,1)}
@@ -244,6 +254,7 @@
   </style>
   <link rel="stylesheet" href="css/shell.css">
   <link rel="stylesheet" href="css/settings.css">
+  <link rel="stylesheet" href="css/phone.css">
 </head>
 <body>
 
@@ -269,11 +280,15 @@
       <div class="sidebar-nav" id="sidebarNavContainer"></div>
       <div class="lang-row"><span class="lg" role="group" aria-label="ภาษา / Language"><button type="button" data-l="th" lang="th" onclick="LANG.set('th')">TH</button><button type="button" data-l="en" lang="en" onclick="LANG.set('en')">EN</button></span></div>
       <div class="who" id="whoBox"></div>
+      <button type="button" class="sidebar-footer" id="installBtn" title="ติดตั้งแอปในเครื่องนี้" hidden>
+        <span class="nav-icon"><i class="bi bi-phone"></i></span>
+        <span class="nav-label">ติดตั้งแอปในเครื่องนี้</span>
+      </button>
       <button type="button" class="sidebar-footer" onclick="logoutUser()" title="ออกจากระบบ">
         <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
         <span class="nav-label">ออกจากระบบ</span>
       </button>
-      <div class="credit">Developed by Pallin.J &amp; Parichat.S<br>Story by Thakhun.C</div>
+      <div class="credit">Developed by Tanot<br>Story by Thakhun.C</div>
       <button type="button" id="navToggle" onclick="toggleSidebar()" aria-label="ย่อหรือขยายเมนู" title="ย่อหรือขยายเมนู"><i class="bi bi-chevron-left"></i></button>
     </nav>
 
@@ -282,7 +297,41 @@
     </button>
 
     <main id="main"></main>
+
+    <!-- มือถือเท่านั้น (css/phone.css, js/pwa.js) -->
+    <div id="sheetBack"></div>
+    <div id="sheet" role="dialog" aria-modal="true" aria-label="เมนู" tabindex="-1">
+      <div class="sheet-grab" aria-hidden="true"></div>
+      <div class="sheet-head view">
+        <div id="sheetWho"></div>
+        <span class="lg" role="group" aria-label="ภาษา / Language"><button type="button" data-l="th" lang="th" onclick="LANG.set('th')">TH</button><button type="button" data-l="en" lang="en" onclick="LANG.set('en')">EN</button></span>
+      </div>
+      <p class="sheet-tip only-edit">เลือกหน้าที่ใช้บ่อย ไม่เกิน 4 หน้า</p>
+      <div id="sheetGrid"></div>
+      <div class="sheet-rows view">
+        <button type="button" id="sheetEdit"><i class="bi bi-pencil" aria-hidden="true"></i><span>เลือกปุ่มบนแถบล่าง</span></button>
+        <button type="button" id="sheetInstall" hidden><i class="bi bi-phone" aria-hidden="true"></i><span>ติดตั้งแอปในเครื่องนี้</span></button>
+        <button type="button" id="sheetOut"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>ออกจากระบบ</span></button>
+      </div>
+      <div class="sheet-act only-edit">
+        <button type="button" id="sheetAuto">จัดให้อัตโนมัติ</button>
+        <button type="button" id="sheetSave">บันทึก</button>
+      </div>
+      <div class="credit view">Developed by Tanot<br>Story by Thakhun.C</div>
+    </div>
+    <nav id="tabbar" aria-label="เมนูหลัก"></nav>
   </div>
+
+  <dialog id="installHelp" aria-labelledby="installTitle">
+    <img src="/icons/icon-192.png" alt="">
+    <h2 id="installTitle">ติดตั้งแอปบน iPhone</h2>
+    <ol>
+      <li>เปิดหน้านี้ด้วย Safari</li>
+      <li>กดปุ่มแชร์ (สี่เหลี่ยมมีลูกศรชี้ขึ้น)</li>
+      <li>เลือก "เพิ่มไปยังหน้าจอโฮม" แล้วกด "เพิ่ม"</li>
+    </ol>
+    <button type="button">เข้าใจแล้ว</button>
+  </dialog>
 
 </body>
 </html>
