@@ -112,7 +112,7 @@ window.loadPage = function(sectionId, element, customTitle = null) {
     'sec-kpi-dash': { title: 'KPI Dashboard' },
     'sec-solar-dash': { title: 'Solar Monitoring' },
     'sec-employee-dash': { title: 'ข้อมูลพนักงาน (Employee Info)' },
-    'sec-labroom-dash': { title: 'LabTest Room' }
+    'sec-labroom-dash': { title: 'Workload' }
   };
 
   let meta = pageMeta[sectionId] || { title: customTitle || 'อยู่ระหว่างพัฒนา' };

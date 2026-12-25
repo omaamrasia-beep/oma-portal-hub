@@ -11,7 +11,7 @@ Work Progress|ความคืบหน้างาน
 Performance (KPI)|ผลงาน (KPI)
 Performance|ผลงาน
 Employee Management|พนักงาน
-Lab Room|ห้องแล็บ
+Workload|ปริมาณงาน
 Authorization|ตั้งค่าสิทธิ์
 Overview|ภาพรวม
 Overview (Current Status)|ภาพรวม (สถานะปัจจุบัน)
