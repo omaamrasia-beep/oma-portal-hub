@@ -209,10 +209,21 @@
   <script src="js/main.js" defer></script>
   <script src="js/auth.js" defer></script>
   <script src="js/settings.js" defer></script>
+  <script src="js/lang.js" defer></script>
+  <style>
+.lg{display:inline-flex;border:1px solid #D5DBE5;border-radius:9px;overflow:hidden;background:#fff;flex:none}
+.lg button{all:unset;box-sizing:border-box;cursor:pointer;min-width:44px;height:36px;padding:0 11px;text-align:center;font:600 13px/36px 'IBM Plex Sans Thai',Inter,sans-serif;color:#3C434F}
+.lg button+button{border-left:1px solid #D5DBE5}
+.lg button:hover{background:#F1F3F7}.lg button[aria-pressed=true]{background:#101317;color:#fff}
+.lg button:focus-visible{outline:3px solid #2563EB;outline-offset:-3px}
+@media print{.lg{display:none!important}}
+#sidebar .lang-row{padding:10px 16px;display:flex}#sidebar.collapsed .lang-row{visibility:hidden}#login-window .lg{position:absolute;top:16px;right:16px;z-index:20}
+  </style>
 </head>
 <body>
 
   <div id="login-window" class="flex items-center justify-center h-screen w-screen bg-[#F5F5F7] relative p-4 z-[200]">
+    <span class="lg" role="group" aria-label="ภาษา / Language"><button type="button" data-l="th" lang="th" onclick="LANG.set('th')">ไทย</button><button type="button" data-l="en" lang="en" onclick="LANG.set('en')">EN</button></span>
     <div class="absolute inset-0 bg-gradient-to-tr from-red-100 to-transparent opacity-50 z-0"></div>
     <div class="w-full max-w-md bg-white/80 backdrop-blur-md rounded-2xl border border-gray-200/50 p-8 shadow-xl z-10">
       <div class="text-center mb-6">
@@ -244,6 +255,7 @@
         <div class="logo-text">OMA<span>Management System</span></div>
       </div>
       <div class="sidebar-nav" id="sidebarNavContainer"></div>
+      <div class="lang-row"><span class="lg" role="group" aria-label="ภาษา / Language"><button type="button" data-l="th" lang="th" onclick="LANG.set('th')">ไทย</button><button type="button" data-l="en" lang="en" onclick="LANG.set('en')">EN</button></span></div>
       <div class="sidebar-footer" onclick="logoutUser()" style="color: var(--danger); cursor: pointer;">
         <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
         <span class="nav-label text-sm">ออกจากระบบ</span>
