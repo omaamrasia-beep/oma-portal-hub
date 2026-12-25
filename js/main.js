@@ -12,18 +12,7 @@ function switchModule(targetId, element, title) {
     targetSection.classList.add('active');
     if (targetSection.dataset.lazy) { delete targetSection.dataset.lazy; renderSettingsModule(targetSection); }
 
-    // โหลด iframe ของ child app แบบ lazy — ตั้ง src จริงตอนคลิกเปิดครั้งแรกเท่านั้น
-    // (ดูจุดตั้ง data-src ใน buildPortalUI ของ js/auth.js)
-    const lazyFrame = targetSection.querySelector('iframe[data-src]');
-    if (lazyFrame) {
-            // ส่ง token ของ session ให้แอปลูกยืนยันสิทธิ์กับ Hub (ชื่อ key ต้องตรงกับที่ auth.js เก็บไว้)
-      const tk = sessionStorage.getItem('oma_token') || '';
-      const base = lazyFrame.dataset.src;
-      lazyFrame.src = tk && base.indexOf('portalToken=') === -1
-        ? base + (base.indexOf('?') === -1 ? '?' : '&') + 'portalToken=' + encodeURIComponent(tk)
-        : base;
-      lazyFrame.removeAttribute('data-src');
-    }
+    loadFrame(targetSection, true);
   }
 
   rememberPage(targetId, title);

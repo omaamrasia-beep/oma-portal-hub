@@ -106,6 +106,7 @@ function buildPortalUI(menus, user) {
     navLink.className = `nav-item ${isDefault ? 'active' : ''}`;
     navLink.innerHTML = `<span class="nav-icon"><i class="bi ${menu.icon}"></i></span><span class="nav-label">${menu.label}</span>`;
     navLink.onclick = function() { switchModule(menu.id, this, menu.label); };
+    if (menu.isIframe) ['pointerenter', 'pointerdown', 'focus'].forEach(ev => navLink.addEventListener(ev, () => loadFrame(document.getElementById(menu.id), false)));
     navContainer.appendChild(navLink);
     
     // 2. สร้างเซกชันเนื้อหาหลัก (รองรับระบบ Iframe 100%)
@@ -134,7 +135,7 @@ function buildPortalUI(menus, user) {
       section.innerHTML = `
         <div class="iframe-shell">
           <div class="iframe-loading">${skeletonPageHTML()}</div>
-          <iframe ${srcAttr} allow="clipboard-write" style="width: 100%; height: 100%; border: none;" onload="if(!this.getAttribute('src'))return;var o=this.previousElementSibling;setTimeout(function(){o.classList.add('hide')},3000)"></iframe>
+          <iframe ${srcAttr} allow="clipboard-write" style="width: 100%; height: 100%; border: none;" onload="if(!this.getAttribute('src'))return;var f=this;setTimeout(function(){frameReady(f)},3000)"></iframe>
         </div>`;
     } else if (menu.id === 'sec-settings' && typeof renderSettingsModule === 'function') {
       // หน้า Authorization — เรนเดอร์จริงจาก js/settings.js (ไม่ใช่ placeholder)
@@ -149,19 +150,70 @@ function buildPortalUI(menus, user) {
         </div>`;
     }
 
-    if (isDefault) rememberPage(menu.id, menu.label);
+    if (isDefault) {
+      const f = section.querySelector('iframe');
+      if (f) { f.dataset.seen = '1'; f.dataset.at = Date.now(); }
+      rememberPage(menu.id, menu.label);
+    }
   });
 
-  // [SPEED] ปลุกแอปลูกที่ยังไม่ได้เปิด (เฉพาะที่รองรับ ?warm=1 — Hub ส่ง warm:true มาใน menus)
-  // ตอนเบราว์เซอร์ว่าง เพื่อตัด cold start 2–5 วินาทีตอนผู้ใช้คลิกเปิดแท็บ ตอบสั้น ๆ ไม่โหลดหน้าเต็ม
-  const warmList = menus.filter(m => m.isIframe && m.warm && m.src);
-  const doWarm = () => warmList.forEach(m => {
-    try { fetch(m.src + (m.src.indexOf('?') === -1 ? '?' : '&') + 'warm=1', { mode: 'no-cors', credentials: 'omit' }).catch(() => {}); } catch (e) { /* ข้าม */ }
-  });
-  if (warmList.length) {
-    if (window.requestIdleCallback) requestIdleCallback(doWarm, { timeout: 3000 });
-    else setTimeout(doWarm, 1500);
+  preloadApps(menus);
+}
+
+// ===== [SPEED] โหลดแอปรอไว้ก่อนคลิก =====
+// - แอปแรกพร้อมแล้ว จึงโหลดแอปที่เหลือรอไว้เบื้องหลัง "ทีละแอป" (ไม่แย่งความเร็วแอปที่กำลังดู)
+//   เรียงตามที่ผู้ใช้คนนี้เปิดบ่อยที่สุดก่อน คลิกแล้วจึงขึ้นทันที
+// - ชี้เมาส์/แตะเมนู = เริ่มโหลดเลยไม่รอให้คลิกเสร็จ
+// - มือถือ เน็ตช้า หรือเปิดโหมดประหยัดเน็ต: ไม่โหลดรอ แค่ปลุกเซิร์ฟเวอร์ไว้เหมือนเดิม
+const PRELOAD_WAIT = 12000, STALE_MS = 30 * 60000;
+function loadFrame(section, viewed) {
+  const f = section && section.querySelector('iframe');
+  if (!f) return;
+  // โหลดรอไว้นานเกิน 30 นาทีโดยยังไม่เคยเปิดดู -> โหลดใหม่ ไม่ให้เห็นตัวเลขเก่า
+  const stale = viewed && !f.dataset.seen && f.dataset.at && Date.now() - f.dataset.at > STALE_MS;
+  if (viewed) {
+    f.dataset.seen = '1';
+    try { const u = JSON.parse(localStorage.getItem('oma_use') || '{}'); u[section.id] = (u[section.id] || 0) + 1; localStorage.setItem('oma_use', JSON.stringify(u)); } catch (e) { /* ข้าม */ }
   }
+  if (!f.dataset.src && !stale) return;
+  if (stale) f.previousElementSibling.classList.remove('hide');
+  const src = f.dataset.src || f.src;
+  f.removeAttribute('data-src');
+  f.dataset.at = Date.now();
+  f.src = src;
+}
+function frameReady(f) {
+  f.previousElementSibling.classList.add('hide');
+  f.dataset.ready = '1';
+  f.dispatchEvent(new Event('omaready'));
+}
+function preloadApps(menus) {
+  const net = navigator.connection || {};
+  const light = window.innerWidth <= 760 || net.saveData || /2g|3g/.test(net.effectiveType || '') || (navigator.deviceMemory || 8) < 4;
+  if (light) {
+    setTimeout(() => menus.filter(m => m.isIframe && m.warm && m.src).forEach(m => {
+      fetch(m.src + (m.src.indexOf('?') === -1 ? '?' : '&') + 'warm=1', { mode: 'no-cors', credentials: 'omit' }).catch(() => {});
+    }), 1500);
+    return;
+  }
+  let use = {};
+  try { use = JSON.parse(localStorage.getItem('oma_use')) || {}; } catch (e) { /* ข้าม */ }
+  const rest = menus.filter(m => m.isIframe).sort((a, b) => (use[b.id] || 0) - (use[a.id] || 0));
+  const ready = f => new Promise(ok => {
+    if (!f || f.dataset.ready) return ok();
+    f.addEventListener('omaready', ok, { once: true });
+    setTimeout(ok, PRELOAD_WAIT);
+  });
+  (async () => {
+    for (;;) {
+      await ready(document.querySelector('.page-section.active iframe'));   // แอปที่กำลังดูมาก่อนเสมอ
+      await new Promise(ok => setTimeout(ok, 800));
+      const s = rest.map(m => document.getElementById(m.id)).find(x => x && x.querySelector('iframe[data-src]'));
+      if (!s) return;
+      loadFrame(s, false);
+      await ready(s.querySelector('iframe'));
+    }
+  })();
 }
 
 // ✅ เช็คว่ามี Session เดิมที่ยัง Login ค้างอยู่ไหม (เรียกใช้ตอนเปิดหน้าเว็บ)
@@ -318,11 +370,12 @@ document.addEventListener('DOMContentLoaded', checkExistingSession);
 // แอปลูกส่งสัญญาณเมื่อหน้าโครง (skeleton ของตัวเอง) ขึ้นแล้ว -> ค่อยซ่อน skeleton ของ Hub
 // (iframe.onload ของ GAS ยิงก่อนเนื้อหาจริงเรนเดอร์ ทำให้เคยเห็นหน้าขาวเปล่า)
 window.addEventListener('message', function(e) {
-  if (!e.data || !e.data.omaChildReady) return;
+  // omaLangAsk = แอปลูกถามภาษา ซึ่งส่งมาหลังโครงหน้าของแอปขึ้นแล้ว ใช้แทนได้กับแอปที่ไม่มี omaChildReady
+  if (!e.data || !(e.data.omaChildReady || e.data.omaLangAsk)) return;
   // ซ่อนเฉพาะโครงโหลดของแอปที่ส่งสัญญาณมา (แอปอื่นที่ยังโหลดไม่เสร็จไม่ถูกซ่อนไปด้วย)
   var frames = Array.prototype.slice.call(document.querySelectorAll('.iframe-shell iframe')), w = e.source, hit = null;
   for (var i = 0; w && !hit && i < 6; i++) { hit = frames.filter(function(f) { return f.contentWindow === w; })[0]; if (w === w.parent) break; w = w.parent; }
-  if (hit) hit.previousElementSibling.classList.add('hide');
+  if (hit) frameReady(hit);
 });
 
 // คัดลอกภาพผังองค์กรจากแอปลูก (Employee) — แอปลูกอยู่ใน iframe ซ้อนจึงเขียน clipboard เองไม่ได้
