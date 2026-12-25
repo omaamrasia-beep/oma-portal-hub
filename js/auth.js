@@ -4,7 +4,7 @@ const AUTH_API_ENDPOINT = "https://script.google.com/macros/s/AKfycbwvg_N-ZAqfZV
 // เก็บ token ของ session ปัจจุบันไว้ใช้เรียก action ที่ต้องยืนยันตัวตน (เช่น หน้า
 // "ตั้งค่าสิทธิ์" — getSettings/saveUser/saveRoles/... ทุกตัวต้องมี token ถึงจะผ่าน
 // guardAdmin() ฝั่ง Auth.gs ได้) ไม่เก็บลง localStorage เพราะ token หมดอายุได้เอง
-// อยู่แล้ว (8 ชม.) และ checkExistingSession() ก็ยิง login ใหม่ให้ทุกครั้งที่เปิดหน้าเว็บ
+// อยู่แล้ว (30 วัน) และ checkExistingSession() ก็ยิง login ใหม่ให้ทุกครั้งที่เปิดหน้าเว็บ
 window.AUTH_TOKEN = '';
 
 // กัน buildPortalUI ถูกเรียกซ้ำสอง — checkExistingSession() (auto ตอนเปิดหน้า) กับ
@@ -223,7 +223,7 @@ function preloadApps(menus) {
 // Users/Roles/Projects สด + เขียนแถว session ใหม่ + เขียน log ใหม่ทุกครั้ง) ทำให้ทุก
 // ครั้งที่เปิดเว็บช้าโดยไม่จำเป็น — เปลี่ยนมาใช้ 'verify' ด้วย token แทน ซึ่งฝั่ง Auth.gs
 // cache ผลไว้แล้ว (ดู apiVerify) แค่เช็คว่า token ยังไม่หมดอายุ ไม่ต้องอ่าน/เขียนซ้ำ
-// เท่าเดิม เร็วกว่ามาก — token หมดอายุเองใน 8 ชม. ถ้า verify ไม่ผ่านก็แค่กลับไปหน้า login
+// เท่าเดิม เร็วกว่ามาก — token หมดอายุเองใน 30 วัน ถ้า verify ไม่ผ่านก็แค่กลับไปหน้า login
 // ให้กรอกรหัสผ่านใหม่ตามปกติ (ไม่เก็บรหัสผ่านไว้ใน localStorage อีกต่อไปด้วย ปลอดภัยกว่าเดิม)
 // ===== Skeleton loading =====
 // โครงหน้า (หัวเรื่อง + การ์ดสถิติ + กราฟ + ตาราง) ใช้ทั้งตอนรอ session และตอนรอแอปลูกโหลด
